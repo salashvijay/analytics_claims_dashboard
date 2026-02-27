@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        .profile-container {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .profile-avatar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .avatar-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .avatar-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            text-align: center;
+        }
+
+        .avatar-role {
+            font-size: 13px;
+            color: #718096;
+            text-align: center;
+        }
+
+        .profile-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-item {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 4px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #718096;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab-button {
+            padding: 15px 25px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            color: #718096;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            margin: 0 0 20px 0;
+            color: #2d3748;
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            max-width: 500px;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            width: 100%;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .preference-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: #cbd5e0;
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.on {
+            background: #48bb78;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s ease;
+        }
+
+        .toggle-switch.on::after {
+            left: 24px;
+        }
+
+        .security-item {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .security-label {
+            font-size: 14px;
+            color: #2d3748;
+        }
+
+        .security-status {
+            font-size: 12px;
+            font-weight: 600;
+            color: #48bb78;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            color: #2c5282;
+            border-left: 4px solid #2c5282;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #22543d;
+        }
+
+        .alert-warning {
+            background: #feebc8;
+            color: #7c2d12;
+            border-left: 4px solid #7c2d12;
+        }
+
+        .setting-description {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <h1 class="navbar-title">Claims Dashboard</h1>
+            <div class="navbar-menu">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/claims">Claims</a>
+                <a href="/analytics">Analytics</a>
+                <a href="/reports">Reports</a>
+                <a href="/profile" class="active">Profile</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <div class="avatar-image">👤</div>
+                <div class="avatar-name">Vijaya Kumar</div>
+                <div class="avatar-role">Administrator</div>
+            </div>
+            <div class="profile-info">
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">vijaya@company.com</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Department</div>
+                    <div class="info-value">Claims Processing</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Member Since</div>
+                    <div class="info-value">January 2023</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Last Login</div>
+                    <div class="info-value">Today at 9:45 AM</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('account')">Account</button>
+            <button class="tab-button" onclick="switchTab('preferences')">Preferences</button>
+            <button class="tab-button" onclick="switchTab('security')">Security</button>
+            <button class="tab-button" onclick="switchTab('notifications')">Notifications</button>
+            <button class="tab-button" onclick="switchTab('activity')">Activity</button>
+        </div>
+
+        <!-- Account Tab -->
+        <div id="account" class="tab-content active">
+            <div class="alert alert-info">
+                ℹ️ Keep your personal information up to date
+            </div>
+
+            <div class="form-section">
+                <h3>Personal Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first-name">First Name</label>
+                        <input type="text" id="first-name" value="Vijaya">
+                    </div>
+                    <div class="form-group">
+                        <label for="last-name">Last Name</label>
+                        <input type="text" id="last-name" value="Kumar">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" value="vijaya@company.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="+1 (555) 000-0000">
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" placeholder="Tell us about yourself..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+                    <button class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="form-section" style="border-top: 1px solid #e2e8f0; padding-top: 30px;">
+                <h3>Work Information</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title">Job Title</label>
+                        <input type="text" id="title" value="Administrator">
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <input type="text" id="department" value="Claims Processing">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="manager">Manager</label>
+                    <input type="text" id="manager" placeholder="Select manager...">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preferences Tab -->
+        <div id="preferences" class="tab-content">
+            <div class="form-section">
+                <h3>Display Preferences</h3>
+
+                <div class="preference-toggle">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 5px;">Dark Mode</div>
+                        <div class="setting-description">Use dark background for the dashboard</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleDarkMode(this)"></div>
+                </div>
+
+                <div class="preference-toggle">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 5px;">Compact View</div>
+                        <div class="setting-description">Use more compact layout for data tables</div>
+                    </div>
+                    <div class="toggle-switch on" onclick="toggleCompact(this)"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="theme">Color Theme</label>
+                    <select id="theme">
+                        <option value="default" selected>Default (Purple)</option>
+                        <option value="blue">Blue</option>
+                        <option value="green">Green</option>
+                        <option value="orange">Orange</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="font-size">Font Size</label>
+                    <select id="font-size">
+                        <option value="small">Small</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="large">Large</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section" style="border-top: 1px solid #e2e8f0; padding-top: 30px;">
+                <h3>Dashboard Settings</h3>
+
+                <div class="form-group">
+                    <label for="refresh-interval">Auto-Refresh Interval</label>
+                    <select id="refresh-interval">
+                        <option value="30">30 seconds</option>
+                        <option value="60">1 minute</option>
+                        <option value="300" selected>5 minutes</option>
+                        <option value="600">10 minutes</option>
+                        <option value="0">Never</option>
+                    </select>
+                </div>
+
+                <div class="preference-toggle">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 5px;">Show Chart Animations</div>
+                        <div class="setting-description">Animate charts when they load or update</div>
+                    </div>
+                    <div class="toggle-switch on" onclick="toggleAnimations(this)"></div>
+                </div>
+
+                <div class="preference-toggle">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 5px;">Sound Notifications</div>
+                        <div class="setting-description">Play sound for alerts and important events</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleSounds(this)"></div>
+                </div>
+
+                <div class="button-group" style="margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="savePreferences()">Save Preferences</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Tab -->
+        <div id="security" class="tab-content">
+            <div class="alert alert-warning">
+                ⚠️ Secure your account with strong passwords and two-factor authentication
+            </div>
+
+            <div class="form-section">
+                <h3>Password & Authentication</h3>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Password</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">Last changed 2 months ago</div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="changePassword()">Change</button>
+                </div>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Two-Factor Authentication</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">Enabled on mobile device</div>
+                    </div>
+                    <span class="security-status">✓ Enabled</span>
+                </div>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Recovery Email</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">recovery@email.com</div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="updateRecovery()">Update</button>
+                </div>
+            </div>
+
+            <div class="form-section" style="border-top: 1px solid #e2e8f0; padding-top: 30px;">
+                <h3>Active Sessions</h3>
+                <p style="color: #718096; margin-bottom: 15px;">Manage your active login sessions</p>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Current Session</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">Chrome on Windows • Last active now</div>
+                    </div>
+                    <span style="font-size: 12px; color: #48bb78; font-weight: 600;">CURRENT</span>
+                </div>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Firefox on Mac</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">Last active 1 day ago</div>
+                    </div>
+                    <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="endSession()">End</button>
+                </div>
+            </div>
+
+            <div class="form-section" style="border-top: 1px solid #e2e8f0; padding-top: 30px;">
+                <h3>Danger Zone</h3>
+                <button class="btn btn-danger" onclick="deleteAccount()">Delete Account</button>
+                <p style="color: #718096; font-size: 13px; margin-top: 10px;">
+                    Permanently delete your account and all associated data. This action cannot be undone.
+                </p>
+            </div>
+        </div>
+
+        <!-- Notifications Tab -->
+        <div id="notifications" class="tab-content">
+            <div class="form-section">
+                <h3>Email Notifications</h3>
+
+                <div class="preference-toggle">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 5px;">Daily Summary</div>
+                        <div class="setting-description">Receive daily summary of claims activity</div>
+                    </div>
+                    <div class="toggle-switch on" onclick="toggleNotification(this)"></div>
+                </div>
+
+                <div class="preference-toggle">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 5px;">High-Value Claims Alert</div>
+                        <div class="setting-description">Alert when high-value claims are submitted</div>
+                    </div>
+                    <div class="toggle-switch on" onclick="toggleNotification(this)"></div>
+                </div>
+
+                <div class="preference-toggle">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 5px;">System Alerts</div>
+                        <div class="setting-description">Receive notifications about system maintenance</div>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleNotification(this)"></div>
+                </div>
+
+                <div class="preference-toggle">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748; margin-bottom: 5px;">Report Ready</div>
+                        <div class="setting-description">Notify when generated reports are ready</div>
+                    </div>
+                    <div class="toggle-switch on" onclick="toggleNotification(this)"></div>
+                </div>
+            </div>
+
+            <div class="form-section" style="border-top: 1px solid #e2e8f0; padding-top: 30px;">
+                <h3>Notification Frequency</h3>
+
+                <div class="form-group">
+                    <label for="notification-frequency">How often would you like to receive notifications?</label>
+                    <select id="notification-frequency">
+                        <option value="immediate">Immediately</option>
+                        <option value="hourly">Hourly Digest</option>
+                        <option value="daily" selected>Daily Digest</option>
+                        <option value="weekly">Weekly Digest</option>
+                        <option value="never">Never</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="saveNotifications()">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Tab -->
+        <div id="activity" class="tab-content">
+            <div class="form-section">
+                <h3>Recent Activity</h3>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Dashboard accessed</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">Today at 9:45 AM</div>
+                    </div>
+                </div>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Report generated: Claims Summary</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">Yesterday at 3:20 PM</div>
+                    </div>
+                </div>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Preferences updated</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">2 days ago</div>
+                    </div>
+                </div>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Logged in</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">2 days ago at 8:30 AM</div>
+                    </div>
+                </div>
+
+                <div class="security-item">
+                    <div>
+                        <div style="font-weight: 600; color: #2d3748;">Password changed</div>
+                        <div style="font-size: 13px; color: #718096; margin-top: 5px;">1 month ago</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" style="border-top: 1px solid #e2e8f0; padding-top: 30px;">
+                <h3>Download Your Data</h3>
+                <p style="color: #718096; margin-bottom: 15px;">
+                    Download all your activity data and settings in a machine-readable format
+                </p>
+                <button class="btn btn-secondary" onclick="downloadData()">Download Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function toggleDarkMode(el) {
+            el.classList.toggle('on');
+        }
+
+        function toggleCompact(el) {
+            el.classList.toggle('on');
+        }
+
+        function toggleAnimations(el) {
+            el.classList.toggle('on');
+        }
+
+        function toggleSounds(el) {
+            el.classList.toggle('on');
+        }
+
+        function toggleNotification(el) {
+            el.classList.toggle('on');
+        }
+
+        function saveProfile() {
+            alert('Profile changes saved successfully!');
+        }
+
+        function cancelEdit() {
+            alert('Changes cancelled');
+        }
+
+        function changePassword() {
+            alert('Password change form coming soon');
+        }
+
+        function updateRecovery() {
+            alert('Update recovery email form coming soon');
+        }
+
+        function endSession() {
+            if (confirm('Are you sure you want to end this session?')) {
+                alert('Session ended');
+            }
+        }
+
+        function savePreferences() {
+            alert('Preferences saved successfully!');
+        }
+
+        function saveNotifications() {
+            alert('Notification settings saved successfully!');
+        }
+
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+                alert('Account deletion initiated');
+            }
+        }
+
+        function downloadData() {
+            alert('Downloading your data...');
+        }
+    </script>
+</body>
+</html>

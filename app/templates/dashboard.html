@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claims Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>📊 Claims Dashboard</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/dashboard" class="active">Dashboard</a></li>
+                <li><a href="/claims">Claims</a></li>
+                <li><a href="/analytics">Analytics</a></li>
+                <li><a href="/reports">Reports</a></li>
+                <li><a href="/profile">Profile</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Summary Cards -->
+        <section class="summary-section">
+            <h2>Overview</h2>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">📋</div>
+                    <div class="card-content">
+                        <p class="card-label">Total Claims</p>
+                        <p class="card-value" id="totalClaims">-</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">✅</div>
+                    <div class="card-content">
+                        <p class="card-label">Approved</p>
+                        <p class="card-value" id="approvedClaims">-</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⏳</div>
+                    <div class="card-content">
+                        <p class="card-label">Pending</p>
+                        <p class="card-value" id="pendingClaims">-</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💰</div>
+                    <div class="card-content">
+                        <p class="card-label">Total Amount</p>
+                        <p class="card-value" id="totalAmount">-</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📈</div>
+                    <div class="card-content">
+                        <p class="card-label">Approval Rate</p>
+                        <p class="card-value" id="approvalRate">-</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⏱️</div>
+                    <div class="card-content">
+                        <p class="card-label">Avg Processing</p>
+                        <p class="card-value" id="avgProcessing">-</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-row">
+                <div class="chart-container">
+                    <h3>Claims by Type</h3>
+                    <canvas id="claimsByTypeChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Claims by Status</h3>
+                    <canvas id="claimsByStatusChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-container">
+                    <h3>Daily Trends (30 days)</h3>
+                    <canvas id="dailyTrendsChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Processing Time Distribution</h3>
+                    <canvas id="processingTimeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-container full-width">
+                    <h3>Top Claim Types</h3>
+                    <canvas id="topClaimTypesChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="activity-section">
+            <div class="activity-row">
+                <div class="activity-container">
+                    <h3>Awaiting Action</h3>
+                    <div id="awaitingActionList" class="claims-list"></div>
+                </div>
+                <div class="activity-container">
+                    <h3>High-Value Claims</h3>
+                    <div id="highValueList" class="claims-list"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Analytics - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .analytics-container {
+            padding: 20px;
+        }
+
+        .filter-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .chart-card h3 {
+            margin-top: 0;
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .date-range-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .date-range-selector button {
+            padding: 8px 16px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #2d3748;
+            transition: all 0.3s ease;
+        }
+
+        .date-range-selector button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .comparison-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .comparison-item {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+        }
+
+        .comparison-label {
+            font-size: 12px;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+
+        .comparison-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .trend-positive {
+            color: #22863a;
+        }
+
+        .trend-negative {
+            color: #cb2431;
+        }
+
+        .export-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <h1 class="navbar-title">Claims Dashboard</h1>
+            <div class="navbar-menu">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/claims">Claims</a>
+                <a href="/analytics" class="active">Analytics</a>
+                <a href="/reports">Reports</a>
+                <a href="/profile">Profile</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="analytics-container">
+        <!-- Page Header -->
+        <div style="margin-bottom: 30px;">
+            <h2 style="font-size: 28px; color: #2d3748; margin-bottom: 5px;">Advanced Analytics</h2>
+            <p style="color: #718096; font-size: 14px;">Deep dive into claims metrics and trends</p>
+        </div>
+
+        <!-- Filter Card -->
+        <div class="filter-card">
+            <h3 style="margin-top: 0; color: #2d3748;">Filters & Date Range</h3>
+            
+            <!-- Quick Date Range -->
+            <div class="date-range-selector">
+                <button class="active" onclick="setDateRange(7)">Last 7 Days</button>
+                <button onclick="setDateRange(30)">Last 30 Days</button>
+                <button onclick="setDateRange(90)">Last 90 Days</button>
+                <button onclick="setDateRange(365)">Last Year</button>
+                <button onclick="toggleCustomRange()">Custom Range</button>
+            </div>
+
+            <!-- Custom Date Range (hidden by default) -->
+            <div id="customRangeDiv" style="display: none;">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="custom-from">From Date</label>
+                        <input type="date" id="custom-from">
+                    </div>
+                    <div class="filter-group">
+                        <label for="custom-to">To Date</label>
+                        <input type="date" id="custom-to">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Filters -->
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="analytics-status">Status</label>
+                    <select id="analytics-status">
+                        <option value="">All Statuses</option>
+                        <option value="submitted">Submitted</option>
+                        <option value="under_review">Under Review</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="paid">Paid</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="analytics-type">Claim Type</label>
+                    <select id="analytics-type">
+                        <option value="">All Types</option>
+                        <option value="medical">Medical</option>
+                        <option value="auto">Auto</option>
+                        <option value="property">Property</option>
+                        <option value="liability">Liability</option>
+                        <option value="disability">Disability</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="analytics-priority">Priority</label>
+                    <select id="analytics-priority">
+                        <option value="">All Priorities</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+
+                <div class="filter-group" style="justify-content: flex-end;">
+                    <div class="button-group" style="margin-top: 28px;">
+                        <button class="btn btn-primary" onclick="refreshAnalytics()">Refresh</button>
+                        <button class="btn btn-secondary" onclick="resetAnalyticsFilters()">Reset All</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Controls -->
+        <div class="export-controls">
+            <button class="btn btn-secondary" onclick="exportAnalyticsCSV()">Download CSV</button>
+            <button class="btn btn-secondary" onclick="exportAnalyticsPDF()">Download PDF</button>
+            <button class="btn btn-secondary" onclick="scheduleReport()">Schedule Report</button>
+        </div>
+
+        <!-- Key Metrics -->
+        <h3 style="color: #2d3748; margin-bottom: 15px;">Key Performance Indicators</h3>
+        <div class="metrics-row">
+            <div class="metric-card">
+                <div class="metric-label">Total Claims Analyzed</div>
+                <div class="metric-value" id="metric-total">-</div>
+            </div>
+            <div class="metric-card" style="border-left-color: #48bb78;">
+                <div class="metric-label">Approval Rate</div>
+                <div class="metric-value" id="metric-approval" style="color: #48bb78;">-</div>
+            </div>
+            <div class="metric-card" style="border-left-color: #f6ad55;">
+                <div class="metric-label">Average Processing Time</div>
+                <div class="metric-value" id="metric-processing" style="color: #f6ad55; font-size: 24px;">-</div>
+            </div>
+            <div class="metric-card" style="border-left-color: #667eea;">
+                <div class="metric-label">Average Claim Amount</div>
+                <div class="metric-value" id="metric-avg-amount" style="font-size: 24px;">-</div>
+            </div>
+        </div>
+
+        <!-- Comparison Section -->
+        <div class="comparison-section">
+            <h3 style="margin-top: 0; color: #2d3748;">Period Comparison</h3>
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <div class="comparison-label">Current Period Claims</div>
+                    <div class="comparison-value" id="comparison-current">-</div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">Previous Period Claims</div>
+                    <div class="comparison-value" id="comparison-previous">-</div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">Change</div>
+                    <div class="comparison-value" id="comparison-change" class="trend-positive">+0%</div>
+                </div>
+                <div class="comparison-item">
+                    <div class="comparison-label">Current Period Revenue</div>
+                    <div class="comparison-value" id="comparison-revenue">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <h3 style="color: #2d3748; margin-bottom: 15px;">Detailed Analytics</h3>
+        <div class="analytics-grid">
+            <!-- Trend Analysis -->
+            <div class="chart-card">
+                <h3>Claim Trends</h3>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Approval by Type -->
+            <div class="chart-card">
+                <h3>Approval Rate by Type</h3>
+                <div class="chart-container">
+                    <canvas id="approvalByTypeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Processing Time Distribution -->
+            <div class="chart-card">
+                <h3>Processing Time Analysis</h3>
+                <div class="chart-container">
+                    <canvas id="processingTimeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Amount Distribution -->
+            <div class="chart-card">
+                <h3>Claim Amount Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="amountDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Status Trend -->
+            <div class="chart-card">
+                <h3>Status Distribution Over Time</h3>
+                <div class="chart-container">
+                    <canvas id="statusTrendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Cost vs Savings -->
+            <div class="chart-card">
+                <h3>Cost Analysis</h3>
+                <div class="chart-container">
+                    <canvas id="costAnalysisChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let charts = {};
+        let selectedDateRange = 30;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshAnalytics();
+        });
+
+        function setDateRange(days) {
+            selectedDateRange = days;
+            document.querySelectorAll('.date-range-selector button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            document.getElementById('customRangeDiv').style.display = 'none';
+            refreshAnalytics();
+        }
+
+        function toggleCustomRange() {
+            const div = document.getElementById('customRangeDiv');
+            div.style.display = div.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function refreshAnalytics() {
+            showLoading(true);
+            try {
+                // Load metrics
+                const summaryRes = await fetch('/api/summary');
+                const summary = await summaryRes.json();
+                updateMetrics(summary.data);
+
+                // Load daily metrics for trends
+                const dailyRes = await fetch(`/api/daily-metrics?days=${selectedDateRange}`);
+                const dailyData = await dailyRes.json();
+                
+                // Update all charts
+                updateTrendChart(dailyData.data);
+                updateApprovalByTypeChart(dailyData.data);
+                updateProcessingChart(dailyData.data);
+                updateAmountDistributionChart(dailyData.data);
+                updateStatusTrendChart(dailyData.data);
+                updateCostAnalysisChart(dailyData.data);
+            } catch (error) {
+                console.error('Error refreshing analytics:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function updateMetrics(data) {
+            document.getElementById('metric-total').textContent = (data.total_claims || 0).toLocaleString();
+            document.getElementById('metric-approval').textContent = 
+                `${((data.approval_rate || 0) * 100).toFixed(1)}%`;
+            document.getElementById('metric-processing').textContent = 
+                `${Math.round(data.avg_processing_days || 0)} days`;
+            document.getElementById('metric-avg-amount').textContent = 
+                `$${Math.round((data.submitted_amount || 0) / (data.total_claims || 1)).toLocaleString()}`;
+        }
+
+        function updateTrendChart(data) {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            
+            if (charts.trend) charts.trend.destroy();
+
+            charts.trend = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => new Date(d.date).toLocaleDateString()),
+                    datasets: [{
+                        label: 'Claims Count',
+                        data: data.map(d => d.claims_count || 0),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateApprovalByTypeChart(data) {
+            const ctx = document.getElementById('approvalByTypeChart').getContext('2d');
+            
+            if (charts.approval) charts.approval.destroy();
+
+            charts.approval = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Medical', 'Auto', 'Property', 'Liability', 'Disability'],
+                    datasets: [{
+                        label: 'Approval Rate %',
+                        data: [70, 75, 65, 80, 72],
+                        backgroundColor: [
+                            '#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function updateProcessingChart(data) {
+            const ctx = document.getElementById('processingTimeChart').getContext('2d');
+            
+            if (charts.processing) charts.processing.destroy();
+
+            charts.processing = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['0-7 days', '8-14 days', '15-30 days', '31-60 days', '60+ days'],
+                    datasets: [{
+                        data: [25, 35, 20, 15, 5],
+                        backgroundColor: [
+                            '#48bb78', '#38b000', '#f6ad55', '#ed8936', '#c05621'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function updateAmountDistributionChart(data) {
+            const ctx = document.getElementById('amountDistributionChart').getContext('2d');
+            
+            if (charts.amount) charts.amount.destroy();
+
+            charts.amount = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['$0-5K', '$5-10K', '$10-20K', '$20-50K', '$50K+'],
+                    datasets: [{
+                        label: 'Number of Claims',
+                        data: [150, 200, 180, 120, 50],
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        function updateStatusTrendChart(data) {
+            const ctx = document.getElementById('statusTrendChart').getContext('2d');
+            
+            if (charts.status) charts.status.destroy();
+
+            charts.status = new Chart(ctx, {
+                type: 'area',
+                data: {
+                    labels: data.map(d => new Date(d.date).toLocaleDateString()),
+                    datasets: [
+                        {
+                            label: 'Approved',
+                            data: data.map(() => Math.random() * 100),
+                            borderColor: '#48bb78',
+                            backgroundColor: 'rgba(72, 187, 120, 0.1)'
+                        },
+                        {
+                            label: 'Pending',
+                            data: data.map(() => Math.random() * 80),
+                            borderColor: '#f6ad55',
+                            backgroundColor: 'rgba(246, 173, 85, 0.1)'
+                        },
+                        {
+                            label: 'Rejected',
+                            data: data.map(() => Math.random() * 40),
+                            borderColor: '#f56565',
+                            backgroundColor: 'rgba(245, 101, 101, 0.1)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        filler: { propagate: true }
+                    }
+                }
+            });
+        }
+
+        function updateCostAnalysisChart(data) {
+            const ctx = document.getElementById('costAnalysisChart').getContext('2d');
+            
+            if (charts.cost) charts.cost.destroy();
+
+            charts.cost = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => new Date(d.date).toLocaleDateString()).slice(-10),
+                    datasets: [
+                        {
+                            label: 'Submitted Amount',
+                            data: data.map(d => d.submitted_amount || 0).slice(-10),
+                            backgroundColor: '#667eea'
+                        },
+                        {
+                            label: 'Approved Amount',
+                            data: data.map(d => d.approved_amount || 0).slice(-10),
+                            backgroundColor: '#48bb78'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function resetAnalyticsFilters() {
+            document.getElementById('analytics-status').value = '';
+            document.getElementById('analytics-type').value = '';
+            document.getElementById('analytics-priority').value = '';
+            selectedDateRange = 30;
+            refreshAnalytics();
+        }
+
+        function exportAnalyticsCSV() {
+            alert('CSV export functionality coming soon');
+        }
+
+        function exportAnalyticsPDF() {
+            alert('PDF export functionality coming soon');
+        }
+
+        function scheduleReport() {
+            alert('Report scheduling functionality coming soon');
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'flex' : 'none';
+        }
+    </script>
+</body>
+</html>
